@@ -1,0 +1,16 @@
+commit: 26090b652ec933e20dc9ecd898a3b36e7337f95d
+mode: update
+status: success
+finished_at: 2026-12-16 00:27:46 JST
+run_url: https://github.com/bearicekma/stats-api/actions/runs/49575886605
+----
+🚀 在留外国人統計 収集開始 mode=update
+[estat] getDataCatalog start=1 status=200 bytes=55137
+📋 市区町村別テーブルデータ 6件: ['202312', '202406', '202412', '202506', '202512', '202606']
+🎯 取込対象 1件: ['202606']
+[1/1] 26-06-t2_在留外国人統計テーブルデータ（国籍・地域別　在留資格別　市区町村別　年齢・性別）
+[202606] 1,754,749行 総数 4,281,026（PVT総計 4,281,026）
+✅ gs://stats-api-491107-data/zairyu/t2/data.parquet (5,383,637件, 18.9MB)
+✅ gs://stats-api-491107-data/zairyu/t2/_periods.parquet (6件, 0.0MB)
+🏁 完了: 1時点を取込 / 全6時点 5,383,637行
+✅ 終了: 1時点
