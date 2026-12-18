@@ -49,6 +49,7 @@ jobs:
           DRIVE_OAUTH_CLIENT_SECRET: ${{ secrets.DRIVE_OAUTH_CLIENT_SECRET }}
           DRIVE_OAUTH_REFRESH_TOKEN: ${{ secrets.DRIVE_OAUTH_REFRESH_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}                         # Gemini（drive_rename の再処理など）。ログに出さないこと
+          STATS_API_KEY: ${{ secrets.STATS_API_KEY }}                           # stats-api の非公開機能用キー（Scheduler への設定）。ログに出さないこと
         run: |
           set -o pipefail
           PYTHONPATH=. PYTHONUNBUFFERED=1 python ops/run.py 2>&1 | tee /tmp/ops_output.log
