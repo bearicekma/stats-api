@@ -6,9 +6,10 @@
 import io
 from pathlib           import Path
 from datetime          import datetime
-from fastapi           import APIRouter, UploadFile, File, Body
+from fastapi           import APIRouter, UploadFile, File, Body, Depends
 from fastapi.responses import JSONResponse, HTMLResponse, StreamingResponse
 import pandas as pd
+from app.auth          import require_api_key
 
 router = APIRouter(tags=["OCR"])
 
@@ -55,10 +56,10 @@ def ocr_page():
     return HTMLResponse(OCR_HTML.read_text(encoding="utf-8"))
 
 
-@router.post("/ocr", summary="汎用OCR実行")
+@router.post("/ocr", summary="汎用OCR実行", dependencies=[Depends(require_api_key)])
 async def ocr_run(file: UploadFile = File(...)):
     """
-    PDF/画像をOCRしてテキストを返します（個人利用前提・認証なし）。
+    PDF/画像をOCRしてテキストを返します（個人利用前提・要APIキー）。
 
     対応形式:
     - .pdf / .png / .jpg / .jpeg（上限10MB、PDFは最大20ページ）
@@ -141,7 +142,7 @@ async def ocr_run(file: UploadFile = File(...)):
     }
 
 
-@router.post("/ocr/to_xlsx", summary="OCR結果をExcel変換")
+@router.post("/ocr/to_xlsx", summary="OCR結果をExcel変換", dependencies=[Depends(require_api_key)])
 def ocr_to_xlsx(payload: dict = Body(...)):
     # POST /ocr のレスポンスJSONをそのまま受け取り、xlsxに変換して返す
     # （Visionを再実行しないので追加コストなし）

@@ -16,9 +16,10 @@ import subprocess
 from pathlib  import Path
 from datetime import datetime, timezone, timedelta
 
-from fastapi           import APIRouter, UploadFile, File, Form, Body
+from fastapi           import APIRouter, UploadFile, File, Form, Body, Depends
 from fastapi.responses import JSONResponse, HTMLResponse
 from google.cloud      import storage
+from app.auth          import require_api_key
 
 router = APIRouter(tags=["Transcribe"])
 
@@ -471,7 +472,7 @@ def transcribe_page():
     return HTMLResponse(TRANSCRIBE_HTML.read_text(encoding="utf-8"))
 
 
-@router.post("/transcribe", summary="音声・動画・URLの文字起こし実行")
+@router.post("/transcribe", summary="音声・動画・URLの文字起こし実行", dependencies=[Depends(require_api_key)])
 async def transcribe_run(
     file:            UploadFile = File(None),
     url:             str        = Form(None),
@@ -593,7 +594,7 @@ async def transcribe_run(
         })
 
 
-@router.post("/transcribe/summarize", summary="文字起こしテキストの要約")
+@router.post("/transcribe/summarize", summary="文字起こしテキストの要約", dependencies=[Depends(require_api_key)])
 def transcribe_summarize(payload: dict = Body(...)):
     """
     文字起こしテキストから日本語の要約を生成します（再要約何度でも可能）。
@@ -652,7 +653,7 @@ def transcribe_summarize(payload: dict = Body(...)):
         })
 
 
-@router.get("/transcribe/history", summary="文字起こし履歴一覧")
+@router.get("/transcribe/history", summary="文字起こし履歴一覧", dependencies=[Depends(require_api_key)])
 def transcribe_history(limit: int = 20):
     """
     GCSに保存された過去の文字起こしを新しい順に一覧返却。
@@ -701,7 +702,7 @@ def transcribe_history(limit: int = 20):
         return JSONResponse(status_code=500, content={"error": str(e)})
 
 
-@router.get("/transcribe/history/{filename}", summary="文字起こし履歴の個別取得")
+@router.get("/transcribe/history/{filename}", summary="文字起こし履歴の個別取得", dependencies=[Depends(require_api_key)])
 def transcribe_history_one(filename: str):
     """
     保存済み文字起こしJSONを全文取得します（再要約用）。

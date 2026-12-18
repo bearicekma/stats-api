@@ -7,11 +7,12 @@
 import asyncio
 from pathlib           import Path
 from datetime          import datetime
-from fastapi           import APIRouter
+from fastapi           import APIRouter, Depends
 from fastapi.responses import JSONResponse, HTMLResponse
 from pydantic           import BaseModel
 
 from app.collectors.drive_rename import run_drive_rename, list_drive_pdfs, toggle_favorite
+from app.auth import require_api_key
 
 router = APIRouter(prefix="/drive_rename", tags=["Drive Rename"])
 
@@ -22,7 +23,7 @@ class FavoriteRequest(BaseModel):
     id: str  # DriveファイルID
 
 
-@router.post("/run", summary="Drive PDF 自動リネーム実行")
+@router.post("/run", summary="Drive PDF 自動リネーム実行", dependencies=[Depends(require_api_key)])
 async def drive_rename_run():
     """
     対象フォルダ内のPDFを走査し、未処理ファイルをリネームします。
@@ -59,7 +60,7 @@ async def drive_rename_run():
     return {"updated_at": str(datetime.now()), **result}
 
 
-@router.get("/files", summary="Drive PDF 一覧取得")
+@router.get("/files", summary="Drive PDF 一覧取得", dependencies=[Depends(require_api_key)])
 async def drive_rename_files():
     """
     対象フォルダ内のPDF一覧をJSONで返します。
@@ -82,7 +83,7 @@ async def drive_rename_files():
         })
 
 
-@router.post("/favorite", summary="お気に入りのON/OFFをトグル")
+@router.post("/favorite", summary="お気に入りのON/OFFをトグル", dependencies=[Depends(require_api_key)])
 async def drive_rename_favorite(body: FavoriteRequest):
     """
     指定したファイルのお気に入り状態をトグルします。

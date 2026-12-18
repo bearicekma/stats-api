@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OCR | Stats API</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/auth.js"></script>
   <!-- PDF1ページ目プレビュー用（クライアント完結） -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
@@ -86,7 +87,7 @@ $("run").addEventListener("click", async () => {
   const fd = new FormData();
   fd.append("file", f);
   try {
-    const r = await fetch("/ocr", {method: "POST", body: fd});
+    const r = await authFetch("/ocr", {method: "POST", body: fd});
     const j = await r.json();
     if (!r.ok) { $("status").textContent = "エラー: " + (j.error || r.status); $("run").disabled=false; return; }
     lastResult = j;
@@ -143,7 +144,7 @@ function dl(kind) {
 // ExcelはサーバでJSON→xlsx変換（Vision再実行なし）
 async function dlXlsx() {
   if (!lastResult) return;
-  const r = await fetch("/ocr/to_xlsx", {
+  const r = await authFetch("/ocr/to_xlsx", {
     method: "POST", headers: {"Content-Type": "application/json"},
     body: JSON.stringify(lastResult)
   });

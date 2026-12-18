@@ -1,7 +1,7 @@
 # Stats API メインファイル
 
 from fastapi           import FastAPI, BackgroundTasks
-from fastapi.responses import JSONResponse, HTMLResponse, ORJSONResponse
+from fastapi.responses import JSONResponse, HTMLResponse, ORJSONResponse, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from pathlib           import Path
 from datetime          import datetime
@@ -54,6 +54,7 @@ app.include_router(chizai.router)
 app.include_router(zairyu.router)
 
 GUIDE_HTML = Path(__file__).parent / "templates" / "guide.html"
+AUTH_JS    = Path(__file__).parent / "templates" / "auth.js"
 
 COLLECTION_TARGETS = {
     "d_kanko":         run_d_kanko_collection,
@@ -74,6 +75,12 @@ def root():
 def guide():
     # 利用者向けAPIガイドページを返す
     return HTMLResponse(GUIDE_HTML.read_text(encoding="utf-8"))
+
+
+@app.get("/auth.js", include_in_schema=False)
+def auth_js():
+    # 各画面が共通で使うAPIキー入力用スクリプトを返す（キー自体は含まない）
+    return Response(AUTH_JS.read_text(encoding="utf-8"), media_type="text/javascript")
 
 
 @app.get("/stats/{collection_name}", summary="統計データ取得（汎用）")
